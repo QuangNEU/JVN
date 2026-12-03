@@ -3,20 +3,17 @@ import { cookies } from "next/headers";
 import axios from "axios";
 import { AUTH_KEYS } from "@/constants/auth";
 
-interface Params {
-    params: { id: string };
-}
-
-export async function GET(_request: NextRequest, { params }: Params) {
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const cookiesStore = await cookies();
     const accessToken = cookiesStore.get(AUTH_KEYS.ACCESS_TOKEN)?.value;
+    const { id } = await params;
 
     if (!accessToken) {
         return NextResponse.json({ error: "access Token not found" }, { status: 401 });
     }
 
     try {
-        const djangoRes = await axios.get(`${process.env.API_URL}/resumes/cv/${params.id}/`, {
+        const djangoRes = await axios.get(`${process.env.API_URL}/resumes/cv/${id}/`, {
             headers: { Authorization: `Bearer ${accessToken}` },
         });
         return NextResponse.json(djangoRes.data);
@@ -37,12 +34,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         return NextResponse.json({ error: "access Token not found" }, { status: 401 });
     }
 
-    const formData = await request.formData();
+    const body = await request.json();
 
     try {
-        const djangoRes = await axios.patch(`${process.env.API_URL}/resumes/cv/${id}/`, formData, {
+        const djangoRes = await axios.patch(`${process.env.API_URL}/resumes/cv/${id}/update`, body, {
             headers: { Authorization: `Bearer ${accessToken}` },
-            adapter: "fetch",
         });
         return NextResponse.json(djangoRes.data);
     } catch (err: any) {

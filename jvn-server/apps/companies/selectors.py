@@ -94,7 +94,7 @@ def get_company_dashboard_summary_selector(*, user: Account):
     }
 
 def get_application_status_breakdown_selector(*, user: Account):
-    have_role(user=user, role='company')
+    have_role(user=user, role=Account.ROLE_CHOICES.COMPANY)
     company = user.company
 
     raw_counts = dict(
@@ -110,7 +110,7 @@ def get_application_status_breakdown_selector(*, user: Account):
     ]
 
 def get_jobs_pending_review_selector(*, user: Account):
-    have_role(user= user, role='company')
+    have_role(user=user, role=Account.ROLE_CHOICES.COMPANY)
     company = user.company
 
     pending_jobposts = JobPost.objects.filter(

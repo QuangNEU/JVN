@@ -33,27 +33,15 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-        const formData = await request.formData();
-
-
-        const response = await fetch(`${process.env.API_URL}/resumes/cv/`, {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${accessToken}`,
-            },
-            body: formData,
+        const body = await request.json();
+        const djangoRes = await axios.post(`${process.env.API_URL}/resumes/cv/`, body, {
+            headers: { Authorization: `Bearer ${accessToken}` },
         });
-
-        const data = await response.json();
-        if (!response.ok) {
-            return NextResponse.json(data, { status: response.status });
-        }
-
-        return NextResponse.json(data, { status: 201 });
+        return NextResponse.json(djangoRes.data, { status: 201 });
     } catch (err: any) {
         return NextResponse.json(
-            { error: err.message || "Created failed" },
-            { status: 500 }
+            err.response?.data || { error: err.message || "Created failed" },
+            { status: err.response?.status || 500 }
         );
     }
 }

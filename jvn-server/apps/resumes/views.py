@@ -5,9 +5,29 @@ from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny,IsAuthenticated
 from rest_framework.exceptions import ValidationError
 from core.permission import IsAuthenticatedAndNotLocked
-from .serializers import TagSerializer,CVCreateSerializer,CVSerializer,CVUpdateSerializer
-from .selectors import get_cv_list_service,get_cv_selector,get_tag
-from .services import create_cv_service,delete_cv_service,set_default_service,update_cv_service,public_cv_service
+from .serializers import TagSerializer, CVCreateSerializer, CVSerializer, CVUpdateSerializer, CVUploadSignatureSerializer
+from .selectors import get_cv_list_service, get_cv_selector, get_tag
+from .services import (
+    create_cv_service,
+    delete_cv_service,
+    generate_cv_upload_signature_service,
+    public_cv_service,
+    set_default_service,
+    update_cv_service,
+)
+
+
+class CVUploadSignatureView(APIView):
+    permission_classes = [IsAuthenticatedAndNotLocked]
+
+    def post(self, request):
+        serializer = CVUploadSignatureSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        signed_payload = generate_cv_upload_signature_service(
+            user=request.user,
+            data=serializer.validated_data,
+        )
+        return Response(signed_payload, status=status.HTTP_200_OK)
 # Create your views here.
 
 class CVManageView(APIView):

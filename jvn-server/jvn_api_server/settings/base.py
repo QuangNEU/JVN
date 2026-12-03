@@ -40,9 +40,10 @@ CORS_ALLOWED_ORIGINS = [
 ALLOWED_HOSTS = [
     "jvn.com",
     "tuyendung.jvn.com",
-    "admin.jvn.com",   
+    "admin.jvn.com",
     "localhost",
     "127.0.0.1",
+    "backend",
 ]
 
 
@@ -59,6 +60,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     'rest_framework_simplejwt',
     'rest_framework',
+    'drf_spectacular',
     'cloudinary',
     "accounts",
     "resumes",
@@ -161,6 +163,15 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
         'core.permission.IsAuthenticatedAndNotLocked',
     ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'JVN Recruitment Platform API',
+    'DESCRIPTION': 'REST API hệ thống tuyển dụng trực tuyến JVN (Ứng viên, Nhà tuyển dụng, Quản trị viên).',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'SERVE_PERMISSIONS': ['rest_framework.permissions.AllowAny'],
 }
 
 # Cấu hình thời hạn của Token (JWT)
@@ -174,7 +185,7 @@ SIMPLE_JWT = {
 
 EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND')
 EMAIL_HOST = os.environ.get('EMAIL_HOST')
-EMAIL_PORT = int(os.environ.get('EMAIL_PORT'))
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT') or 587)
 EMAIL_USE_TLS = True  
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD')
