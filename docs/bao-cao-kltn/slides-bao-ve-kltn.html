@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảo vệ KLTN — Hệ thống Tuyển dụng Trực tuyến JVN</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #0ea5e9;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .deck {
+      width: min(96vw, 1280px);
+      aspect-ratio: 16 / 9;
+      position: relative;
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 40px 52px 54px;
+      display: none;
+      flex-direction: column;
+      background: var(--surface);
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* Title slide */
+    .slide.title-slide {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0284c7 100%);
+      color: #ffffff;
+      justify-content: space-between;
+      padding: 52px 64px;
+    }
+
+    .title-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      color: #bae6fd;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .title-center h1 {
+      font-size: 44px;
+      line-height: 1.2;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .title-center .subtitle {
+      font-size: 20px;
+      color: #e0f2fe;
+      font-weight: 400;
+    }
+
+    .title-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 18px 24px;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .title-meta strong {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin-bottom: 4px;
+    }
+
+    /* Header of content slides */
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 22px;
+    }
+
+    .slide-header h2 {
+      font-size: 28px;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .slide-tag {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    /* Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      flex: 1;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card.highlight {
+      border-left: 4px solid var(--primary);
+    }
+
+    .card.danger {
+      border-left: 4px solid var(--danger);
+    }
+
+    .card.success {
+      border-left: 4px solid var(--success);
+    }
+
+    .card h3 {
+      font-size: 17px;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    ul.clean {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    ul.clean li {
+      position: relative;
+      padding-left: 18px;
+    }
+
+    ul.clean li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: 900;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.9em;
+      color: #0f172a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eff6ff;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: linear-gradient(135deg, #eff6ff, #f8fafc);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .kpi .num {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+
+    .kpi .lbl {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .arch-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .arch-box {
+      background: #ffffff;
+      border: 1.5px solid var(--primary);
+      border-radius: 8px;
+      padding: 8px 12px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .arch-arrow {
+      color: var(--primary);
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    /* Footer */
+    .slide-footer {
+      position: absolute;
+      bottom: 14px;
+      left: 52px;
+      right: 52px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #64748b;
+    }
+
+    .title-slide .slide-footer {
+      color: #cbd5e1;
+      left: 64px;
+      right: 64px;
+    }
+
+    /* Controls */
+    .controls {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #e2e8f0;
+      font-size: 14px;
+    }
+
+    .controls button {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .controls button:hover {
+      background: #334155;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        height: auto;
+        overflow: visible;
+      }
+      .controls {
+        display: none;
+      }
+      .deck {
+        width: 100%;
+        box-shadow: none;
+        border-radius: 0;
+        aspect-ratio: auto;
+      }
+      .slide {
+        position: relative;
+        display: flex !important;
+        page-break-after: always;
+        height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="deck" id="deck">
+
+    <!-- SLIDE 1: TRANG BÌA -->
+    <section class="slide title-slide active">
+      <div class="title-top">
+        <span>Đại học Kinh tế Quốc dân • Khoa Công nghệ Thông tin</span>
+        <span>Khóa luận Tốt nghiệp • 11/2026</span>
+      </div>
+
+      <div class="title-center">
+        <h1>Xây dựng hệ thống tuyển dụng<br />trực tuyến JVN</h1>
+        <p class="subtitle">
+          Kiến trúc BFF 3 tên miền phụ • Kiểm soát chất lượng tin đăng • Toàn vẹn dữ liệu &amp; Kiểm thử tự động
+        </p>
+      </div>
+
+      <div class="title-meta">
+        <div>
+          <strong>Sinh viên thực hiện</strong>
+          Nguyễn Minh Quang<br />MSV: 11236185 — Lớp CNTT 65C
+        </div>
+        <div>
+          <strong>Giảng viên hướng dẫn</strong>
+          ThS. Nguyễn Hùng Việt<br />Khoa Công nghệ Thông tin
+        </div>
+        <div>
+          <strong>Công nghệ cốt lõi</strong>
+          Django 6.0 + DRF • Next.js 16 (BFF)<br />PostgreSQL • Celery/Redis • Docker
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: BÀI TOÁN ĐẶT RA -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>1. Bài toán đặt ra &amp; Thách thức thiết kế</h2>
+        <span class="slide-tag">Problem Statement</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3>Yêu cầu bài toán nghiệp vụ</h3>
+          <ul class="clean">
+            <li><strong>Hệ sinh thái 3 vai trò tách biệt:</strong> Kết nối đồng bộ Ứng viên (tìm việc, quản lý CV, ứng tuyển 7 trạng thái), Nhà tuyển dụng (đăng tin, duyệt hồ sơ, thống kê) và Quản trị viên (kiểm duyệt, xử lý vi phạm).</li>
+            <li><strong>Kiểm soát chất lượng đầu vào &amp; hậu kiểm:</strong> Xác thực tư cách doanh nghiệp theo cấp độ trước khi đăng tin; phát hiện nội dung nghi ngờ và bắt duyệt lại khi sửa nội dung.</li>
+            <li><strong>Vận hành dữ liệu nhất quán:</strong> Tự động đóng tin hết hạn, chuẩn hóa danh mục 2 tầng, xử lý báo cáo vi phạm dây chuyền và lưu vết khóa tài khoản.</li>
+          </ul>
+        </div>
+
+        <div class="card danger">
+          <h3>Thách thức kỹ thuật cần giải quyết</h3>
+          <ul class="clean">
+            <li><strong>Bảo mật phiên &amp; phân quyền:</strong> Tránh lưu JWT trong <code>localStorage</code> (rủi ro XSS), ngăn truy cập chéo vai trò giữa 3 cổng và chặn lỗ hổng IDOR.</li>
+            <li><strong>Toàn vẹn dữ liệu đồng thời:</strong> Tránh xung đột (<em>race condition</em>) khi nhiều quản trị viên xử lý cùng một báo cáo vi phạm hoặc thao tác nhiều bảng cùng lúc.</li>
+            <li><strong>Kiến trúc &amp; Hiệu năng:</strong> Tránh phụ thuộc chéo (<code>circular import</code>) giữa các mô-đun backend, giảm tải server khi upload CV và đảm bảo độ tin cậy qua kiểm thử tự động.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>JVN — Hệ thống Tuyển dụng Trực tuyến</span>
+        <span>Slide 2 / 8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: GIẢI PHÁP ĐỀ XUẤT -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>2. Giải pháp đề xuất: Hệ thống JVN</h2>
+        <span class="slide-tag">Solution</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card highlight">
+          <h3>Bảo mật BFF &amp; 3 Subdomain</h3>
+          <ul class="clean">
+            <li>Tách 3 không gian độc lập từ 1 codebase Next.js qua <code>proxy.ts</code>:
+              <code>jvn.com</code> (Ứng viên), <code>tuyendung.jvn.com</code> (NTD), <code>admin.jvn.com</code> (Quản trị).
+            </li>
+            <li>Lưu JWT (<code>access</code> 15p, <code>refresh</code> 7d) hoàn toàn trong <code>httpOnly</code> cookie + <code>sameSite=lax</code>.</li>
+            <li>Xoay vòng &amp; blacklist refresh token; chống IDOR (<code>get_owned_or_403</code>) và khóa phiên tức thời (<code>IsAuthenticatedAndNotLocked</code>).</li>
+          </ul>
+        </div>
+
+        <div class="card highlight">
+          <h3>Kiểm soát chất lượng khép kín</h3>
+          <ul class="clean">
+            <li><strong>Xác thực NTD 4 cấp (0–3):</strong> Email (cấp 1) → Duyệt GPKD (cấp 2, được đăng tin) → Không có báo cáo <code>RESOLVED</code> (cấp 3).</li>
+            <li><strong>Lọc tin 2 lớp:</strong> Tự động bắt từ khóa/URL/độ dài (<code>check_job_content</code>) + duyệt thủ công.</li>
+            <li><strong>Chống lách luật:</strong> Sửa <code>CONTENT_FIELDS</code> buộc quay về kiểm duyệt lại.</li>
+            <li><strong>Danh mục 2 tầng:</strong> Chỉ gắn nút lá đã duyệt; tự động đóng tin quá hạn bằng Celery Beat.</li>
+          </ul>
+        </div>
+
+        <div class="card success">
+          <h3>Toàn vẹn dữ liệu &amp; Vận hành</h3>
+          <ul class="clean">
+            <li><strong>Báo cáo vi phạm thông minh:</strong> Chống báo cáo trùng ở tầng DB, duyệt 1 lần xử lý dây chuyền toàn bộ báo cáo <code>PENDING</code> cùng mục tiêu.</li>
+            <li><strong>Chống tranh chấp:</strong> Khóa dòng <code>select_for_update()</code> trong <code>transaction.atomic()</code>.</li>
+            <li><strong>Khóa tài khoản tách luồng:</strong> Khóa NTD tự động ẩn tin đang mở và lưu vết <code>AccountLockHistory</code>.</li>
+            <li><strong>Signed Direct Upload:</strong> Tải CV thẳng lên Cloudinary giảm tải server.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>JVN — Hệ thống Tuyển dụng Trực tuyến</span>
+        <span>Slide 3 / 8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: APPROACH & INFRASTRUCTURE -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>3. Phương pháp thiết kế &amp; Hạ tầng hệ thống</h2>
+        <span class="slide-tag">Approach &amp; Infrastructure</span>
+      </div>
+
+      <div class="arch-flow">
+        <div class="arch-box">Trình duyệt<br /><small>3 Subdomains</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box">Next.js 16 + BFF<br /><small>proxy.ts &amp; /api/** (httpOnly)</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box">Django 6 + DRF<br /><small>4-Layer Architecture</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box">PostgreSQL 16<br /><small>ACID + select_for_update</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box">Redis + Celery<br /><small>Worker &amp; Beat</small></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3>Approach: Kiến trúc phần mềm</h3>
+          <ul class="clean">
+            <li><strong>Backend phân tầng 4 lớp:</strong> <code>views → services → selectors → serializers</code> (tách đọc tối ưu SQL khỏi ghi nguyên tử <code>@transaction.atomic</code>).</li>
+            <li><strong>Phụ thuộc 1 chiều (7 apps):</strong> <code>core → notifications → accounts → resumes → jobs → applications / reports → companies</code>, loại bỏ hoàn toàn <code>circular import</code>.</li>
+            <li><strong>Frontend tách trạng thái:</strong> Zustand (phiên) + TanStack Query (cache, polling 30s) + Axios interceptor hàng đợi refresh token chống gọi trùng.</li>
+          </ul>
+        </div>
+
+        <div class="card highlight">
+          <h3>Infrastructure: Đóng gói &amp; Dịch vụ</h3>
+          <ul class="clean">
+            <li><strong>Docker Compose (6 services):</strong> <code>db</code> (PostgreSQL 16), <code>redis</code> (Redis 7), <code>backend</code> (Django :8000), <code>celery-worker</code>, <code>celery-beat</code>, <code>frontend</code> (Next.js :3000).</li>
+            <li><strong>Xử lý nền bất đồng bộ:</strong> Kích hoạt <code>.delay()</code> trong <code>transaction.on_commit</code> (gửi email xác thực, trạng thái đơn, thông báo hàng loạt).</li>
+            <li><strong>Dịch vụ tích hợp:</strong> Cloudinary (lưu CV, logo, GPKD), Google OAuth 2.0 (xác minh <code>id_token</code>), SMTP Server, OpenAPI/Swagger (<code>/api/docs/</code>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>JVN — Hệ thống Tuyển dụng Trực tuyến</span>
+        <span>Slide 4 / 8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: DATASET -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>4. Cơ sở dữ liệu &amp; Tập dữ liệu thực nghiệm</h2>
+        <span class="slide-tag">Dataset &amp; Schema</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Lược đồ PostgreSQL (13 bảng nghiệp vụ)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Nhóm dữ liệu</th>
+                <th>Bảng (Models)</th>
+                <th>Ràng buộc &amp; Chỉ mục nổi bật</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Danh tính &amp; Kiểm toán</td>
+                <td><code>Account</code>, <code>JobSeeker</code>, <code>Company</code>, <code>AccountLockHistory</code>, <code>Follow</code></td>
+                <td>Email unique; 4 trạng thái GPKD; lưu vết khóa/mở khóa</td>
+              </tr>
+              <tr>
+                <td>Hồ sơ &amp; Tuyển dụng</td>
+                <td><code>CV</code>, <code>Tag</code>, <code>Category</code>, <code>JobPost</code>, <code>SavedJob</code>, <code>Application</code></td>
+                <td><code>Category</code> 2 tầng; <code>Application</code> 7 trạng thái + unique (job, seeker)</td>
+              </tr>
+              <tr>
+                <td>Thông báo &amp; Báo cáo</td>
+                <td><code>Notification</code>, <code>Report</code></td>
+                <td>Index <code>(recipient, is_read)</code>; 2 <code>UniqueConstraint</code> có điều kiện</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card highlight">
+          <h3>Dữ liệu mẫu &amp; Kiểm thử (<code>seed_data</code> + Test DB)</h3>
+          <ul class="clean">
+            <li><strong>Tài khoản &amp; Doanh nghiệp:</strong> 1 Admin, <strong>6 Doanh nghiệp</strong> (FPT Software, VNG, Viettel Digital, MoMo, Shopee — Level 3; StartupX — Pending GPKD), <strong>6 Ứng viên</strong>.</li>
+            <li><strong>Tin tuyển dụng &amp; Danh mục:</strong> Cây <code>Category</code> 2 tầng (Approved + 2 Pending cho hàng đợi Admin); <strong>12 JobPost</strong> (9 <code>PUBLISHED</code> + 3 <code>PENDING</code>) và bộ <code>Tag</code> kỹ năng.</li>
+            <li><strong>Tương tác đầy đủ luồng:</strong> Các đơn <code>Application</code> phủ đủ <strong>7 trạng thái</strong> (cho biểu đồ Recharts), kèm dữ liệu <code>Follow</code>, <code>SavedJob</code>, <code>Notification</code>, <code>Report</code>.</li>
+            <li><strong>Cô lập kiểm thử:</strong> Bộ test khởi tạo dữ liệu sạch qua factory helpers trên PostgreSQL test DB và rollback tự động sau mỗi ca.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>JVN — Hệ thống Tuyển dụng Trực tuyến</span>
+        <span>Slide 5 / 8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: TECHNIQUE + CASES -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>5. Kỹ thuật áp dụng &amp; Các tình huống đối chứng (Cases)</h2>
+        <span class="slide-tag">Techniques &amp; Cases</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 22%;">Bài toán / Kỹ thuật</th>
+            <th style="width: 36%;">Cách tiếp cận thông thường (Baseline)</th>
+            <th style="width: 42%;">Giải pháp &amp; Kết quả thực nghiệm trên JVN</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Case 1: Kiểm duyệt tin</strong><br /><code>check_job_content</code></td>
+            <td>Đặt ở Serializer, ném HTTP 400 → tin lừa đảo bị chặn nhưng <strong>mất dấu</strong>, không lưu được lịch sử vi phạm.</td>
+            <td>Đặt ở <strong>Service</strong>: tự động lưu <code>REJECTED</code> + <code>rejected_reason</code> để truy vết; sửa <code>CONTENT_FIELDS</code> buộc quay lại <code>PENDING</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Case 2: Tranh chấp duyệt báo cáo</strong><br /><code>select_for_update()</code></td>
+            <td>Không khóa dòng → 2 Admin duyệt cùng 1 <code>report_id</code> gây <strong>ghi đè trạng thái</strong> và gửi thông báo trùng.</td>
+            <td>Khóa bi quan mức dòng trong <code>@transaction.atomic</code> → Admin 1 xử lý dây chuyền toàn bộ báo cáo trùng mục tiêu; Admin 2 nhận <strong>HTTP 404</strong>.</td>
+          </tr>
+          <tr>
+            <td><strong>Case 3: Thông báo</strong><br />Polling 30s vs WebSocket</td>
+            <td>Mở WebSocket (ASGI + Channel Layer) → tốn RAM giữ kết nối, phải xử lý xác thực ticket riêng ngoài BFF.</td>
+            <td><strong>Polling 30s</strong> (<code>refetchIntervalInBackground: false</code>) qua BFF cookie có sẵn, truy vấn <code>COUNT(*)</code> trên index, giảm độ phức tạp hạ tầng.</td>
+          </tr>
+          <tr>
+            <td><strong>Case 4: Tải CV &amp; Xếp hạng NTD</strong><br />Signed Upload + 4 Subquery</td>
+            <td>Upload file qua Django/Next.js tốn RAM/băng thông; nối nhiều bảng <code>COUNT</code> trực tiếp gây <strong>nhân chéo bản ghi</strong>.</td>
+            <td><strong>Signed Direct Upload</strong> đẩy thẳng Cloudinary (xác minh prefix chống giả mạo); <strong>4 Subquery + OuterRef</strong> tính điểm xếp hạng chính xác trong 1 truy vấn.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="slide-footer">
+        <span>JVN — Hệ thống Tuyển dụng Trực tuyến</span>
+        <span>Slide 6 / 8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: EVALUATION RESULT -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>6. Kết quả kiểm thử &amp; Đánh giá hiệu năng</h2>
+        <span class="slide-tag">Evaluation Results</span>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="num">109 / 109</div>
+          <div class="lbl">Ca kiểm thử đạt (100%)</div>
+        </div>
+        <div class="kpi">
+          <div class="num">97%</div>
+          <div class="lbl">Code Coverage (2.342/2.408 dòng)</div>
+        </div>
+        <div class="kpi">
+          <div class="num">60,20 req/s</div>
+          <div class="lbl">Thông lượng Locust (50 VU)</div>
+        </div>
+        <div class="kpi">
+          <div class="num">0%</div>
+          <div class="lbl">Tỷ lệ lỗi (1.177 requests)</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Kiểm thử tự động &amp; Coverage (PostgreSQL)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Ứng dụng</th>
+                <th>Số ca đạt</th>
+                <th>Coverage</th>
+                <th>Ứng dụng</th>
+                <th>Số ca đạt</th>
+                <th>Coverage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>accounts</code></td>
+                <td>38 / 38</td>
+                <td>95%</td>
+                <td><code>companies</code></td>
+                <td>11 / 11</td>
+                <td>100%</td>
+              </tr>
+              <tr>
+                <td><code>jobs</code></td>
+                <td>22 / 22</td>
+                <td>98%</td>
+                <td><code>resumes</code></td>
+                <td>10 / 10</td>
+                <td>97%</td>
+              </tr>
+              <tr>
+                <td><code>applications</code></td>
+                <td>15 / 15</td>
+                <td>100%</td>
+                <td><code>reports</code></td>
+                <td>7 / 7</td>
+                <td>98%</td>
+              </tr>
+              <tr>
+                <td><code>notifications</code></td>
+                <td>6 / 6</td>
+                <td>98%</td>
+                <td><code>core</code></td>
+                <td>Unit</td>
+                <td>96%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card success">
+          <h3>Kiểm thử chịu tải đọc (Locust 2.47.0 — 50 VU, 20s)</h3>
+          <ul class="clean">
+            <li><strong>Tổng yêu cầu:</strong> 1.177 GET requests trên 6 endpoint công khai (<code>jobposts/public</code>, <code>featured</code>, <code>search</code>, <code>category</code>...).</li>
+            <li><strong>Độ trễ phản hồi:</strong> Trung bình <strong>294 ms</strong>, <strong>p50 = 280 ms</strong>, <strong>p95 = 500 ms</strong> trên 1 tiến trình Django dev đơn lẻ.</li>
+            <li><strong>Phát hiện &amp; khắc phục:</strong> Sửa lỗi phân biệt hoa/thường vai trò trong <code>get_my_verification_status_selector</code> và chuẩn hóa <code>ROLE_CHOICES</code>.</li>
+            <li><strong>Kết luận đối chiếu:</strong> Hoàn thành <strong>7/7 nhóm yêu cầu</strong> chức năng &amp; phi chức năng.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>JVN — Hệ thống Tuyển dụng Trực tuyến</span>
+        <span>Slide 7 / 8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: OVERVIEW & FUTURE DEVELOPMENT -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>7. Tổng kết &amp; Hướng phát triển</h2>
+        <span class="slide-tag">Overview &amp; Future Work</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card success">
+          <h3>Tổng kết kết quả đạt được (Overview)</h3>
+          <ul class="clean">
+            <li>Xây dựng hoàn chỉnh nền tảng tuyển dụng <strong>JVN Full-stack</strong> phục vụ 3 vai trò trên 3 tên miền phụ, đóng gói sẵn sàng bằng <strong>Docker Compose</strong>.</li>
+            <li>Bảo vệ phiên xác thực bằng <strong>BFF + httpOnly cookie</strong>, kiểm soát quyền chặt chẽ (RBAC, chống IDOR, khóa tài khoản tức thời kèm audit trail).</li>
+            <li>Đảm bảo chất lượng tin đăng &amp; toàn vẹn dữ liệu: xác thực 0–3, duyệt lại khi sửa nội dung, xử lý báo cáo dây chuyền với <code>select_for_update()</code>, Celery tự động đóng tin.</li>
+            <li>Độ tin cậy cao: <strong>109/109 test pass</strong>, <strong>97% coverage</strong>, chịu tải đọc <strong>50 VU đạt 60,20 req/s (0% lỗi)</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="card highlight">
+          <h3>Hạn chế &amp; Hướng phát triển (Future Work)</h3>
+          <ul class="clean">
+            <li><strong>Nhắn tin thời gian thực:</strong> Hoàn thiện mô-đun <code>chats</code> với Django Channels, Redis Channel Layer và WebSocket cho chat 1-1 &amp; nhóm.</li>
+            <li><strong>Gợi ý việc làm thông minh:</strong> Xây dựng mô hình NLP/Machine Learning gợi ý tin phù hợp dựa trên kỹ năng CV và lịch sử ứng tuyển.</li>
+            <li><strong>Nâng cấp xác thực thật:</strong> Tích hợp <strong>OTP SMS</strong> cho SĐT, xác thực tên miền doanh nghiệp qua <strong>DNS TXT</strong> (Level 3), và khóa bi quan trên đối tượng mục tiêu khi 2 Admin duyệt 2 report khác ID.</li>
+            <li><strong>Kiểm duyệt &amp; Kiểm thử mở rộng:</strong> Nâng cấp bộ lọc tin bằng mô hình phân loại văn bản (đo Precision/Recall), thêm <strong>E2E test (Playwright)</strong> cho BFF và đo tải production (HTTPS + Gunicorn + Nginx).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Cảm ơn Quý thầy cô trong Hội đồng đã lắng nghe!</span>
+        <span>Slide 8 / 8</span>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="controls">
+    <button onclick="prevSlide()">← Trước</button>
+    <span id="counter">1 / 8</span>
+    <button onclick="nextSlide()">Tiếp →</button>
+    <span style="color: #94a3b8; font-size: 12.5px;">(Dùng phím ← / → hoặc F11 để trình chiếu toàn màn hình)</span>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    let current = 0;
+
+    function showSlide(idx) {
+      slides[current].classList.remove('active');
+      current = (idx + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      counter.textContent = `${current + 1} / ${slides.length}`;
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      }
+    });
+  </script>
+</body>
+</html>
